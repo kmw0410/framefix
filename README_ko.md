@@ -49,4 +49,4 @@ MIT
 
 ## 면책 안내
 
-FrameFix는 독립적인 서드파티 확장 프로그램이며, YouTube·Google 또는 CHZZK·NAVER와 관련이 없습니다. FrameFix는 CI.ME 및 마플코퍼레이션과도 관련이 없습니다.
+FrameFix는 독립적인 서드파티 확장 프로그램이며, YouTube/Google, CHZZK/NAVER, CI.ME/마플코퍼레이션과 관련이 없습니다.

@@ -50,4 +50,4 @@ MIT
 
 ## Disclaimer
 
-FrameFix is an independent third-party extension and is not affiliated with YouTube, Google, CHZZK, or NAVER. FrameFix is also not affiliated with CI.ME or Marpple Corporation.
+FrameFix is an independent third-party extension and is not affiliated with YouTube/Google, CHZZK/NAVER, or CI.ME/Marpple Corporation.
