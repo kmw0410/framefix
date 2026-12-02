@@ -1,6 +1,6 @@
 # FrameFix
 
-A Chrome extension that keeps YouTube videos at your preferred quality.
+A Chrome extension that keeps YouTube, CHZZK, and CI.ME videos at your preferred quality.
 
 [한국어](./README_ko.md) | English
 
@@ -8,10 +8,12 @@ A Chrome extension that keeps YouTube videos at your preferred quality.
 
 - Playback quality selection from 144p to 4320p
 - Quality selection for standard videos and Shorts
+- Automatic selection of the best available quality for CHZZK live streams and replays, and CI.ME videos (CI.ME: up to 360p as a guest or 1080p when signed in)
 - Enhanced bitrate toggle (OFF by default; **requires a YouTube Premium account**)
 - Automatic (system), light, and dark themes
 - Korean and English support
 - Automatic settings saving, with export and import support
+- Affiliation disclaimer in the popup’s **Disclaimer** view
 
 ## Installation
 
@@ -20,13 +22,13 @@ This extension is not listed on the Chrome Web Store.
 1. Download `framefix-<version>-chrome.zip` from GitHub **Releases** and extract it.
 2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Refresh any open YouTube pages after installation.
+4. Refresh any open YouTube, CHZZK, and CI.ME pages after installation.
 
 ## Directory Structure
 
 - `src/popup`: Settings UI and CSS themes that respond to system color scheme changes
 - `src/content`: Settings communication between extension storage and the page
-- `src/player`: Player controls and retry logic
+- `src/player`, `src/chzzk`, `src/cime`: Site-specific player controls and retry logic
 - `src/shared`: Settings validation and quality selection policy
 - `i18n/ko`, `i18n/en`: Translation sources, copied to `_locales` during the build
 - `manifests`: Browser-specific configuration
@@ -34,7 +36,7 @@ This extension is not listed on the Chrome Web Store.
 
 ## Settings Backup
 
-Use **Export settings** at the bottom of the popup to save `framefix-settings.json`, and **Import settings** to transfer settings between Chrome browsers or devices. The file includes `app: "framefix"`, format `version: 3`, and settings for ON/OFF, quality, bitrate preference, theme, and language. Importing replaces all existing settings and applies them immediately after a successful save. Invalid formats or values, unsupported versions, and files larger than 64 KB leave existing settings unchanged. No additional permissions or external data transfers are required.
+Use **Export settings** at the bottom of the popup to save `framefix-settings.json`, and **Import settings** to transfer settings between Chrome browsers or devices. The file includes `app: "framefix"`, format `version: 4`, and settings for each site’s ON/OFF state, shared quality, bitrate preference, theme, and language. Importing replaces all existing settings and applies them immediately after a successful save. Invalid formats or values, unsupported versions, and files larger than 64 KB leave existing settings unchanged. No additional permissions or external data transfers are required.
 
 ## Interface Language
 
@@ -48,4 +50,4 @@ MIT
 
 ## Disclaimer
 
-FrameFix is an independent third-party extension and is not affiliated with YouTube, Google, CHZZK, or NAVER.
+FrameFix is an independent third-party extension and is not affiliated with YouTube, Google, CHZZK, or NAVER. FrameFix is also not affiliated with CI.ME or Marpple Corporation.

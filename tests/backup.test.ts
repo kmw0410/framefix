@@ -14,7 +14,7 @@ test('rejects malformed, foreign, incomplete and invalid settings', () => {
   }
 });
 test('rejects unsupported versions and only imports known settings', () => {
-  assert.throws(()=>parseBackup(JSON.stringify({app:'framefix',version:4,settings:defaults})), /importVersion/);
+  assert.throws(()=>parseBackup(JSON.stringify({app:'framefix',version:5,settings:defaults})), /importVersion/);
   assert.deepEqual(parseBackup(JSON.stringify({app:'framefix',version:1,settings:{...defaults,extra:123}})), defaults);
 });
 
@@ -41,4 +41,12 @@ test('CHZZK settings round trip independently and reject malformed v3', () => {
   const migrated = parseBackup(JSON.stringify({ app: 'framefix', version: 2, settings: legacy }));
   assert.equal(migrated.quality, '2160');
   assert.equal(migrated.chzzkEnabled, true);
+});
+
+test('CI.ME setting survives backup and older backups enable it by default', () => {
+  const disabled = { ...defaults, cimeEnabled: false };
+  assert.deepEqual(parseBackup(serializeBackup(disabled)), disabled);
+  assert.throws(() => parseBackup(JSON.stringify({ app: 'framefix', version: 4, settings: { ...defaults, cimeEnabled: 'no' } })), /importInvalid/);
+  const { cimeEnabled, ...oldSettings } = defaults;
+  assert.equal(parseBackup(JSON.stringify({ app: 'framefix', version: 3, settings: oldSettings })).cimeEnabled, true);
 });

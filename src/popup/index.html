@@ -19,11 +19,15 @@
     <div class="languages" role="group" aria-label="Site">
       <button type="button" data-site="youtube" aria-pressed="true">YouTube</button>
       <button type="button" data-site="chzzk" aria-pressed="false">CHZZK</button>
+      <button type="button" data-site="cime" aria-pressed="false">CI.ME</button>
     </div>
     <section id="chzzk-settings" hidden>
       <p data-i18n="chzzkQuality"></p>
       <div class="toggle-row"><label for="max-volume" data-i18n="maxVolume"></label><input id="max-volume" type="checkbox" role="switch"></div>
       <p class="hint" data-i18n="maxVolumeHint"></p>
+    </section>
+    <section id="cime-settings" hidden>
+      <p data-i18n="cimeQuality"></p>
     </section>
     <section class="quality-section" aria-labelledby="quality-label">
       <label id="quality-label" for="quality" data-i18n="quality"></label>
@@ -60,13 +64,19 @@
       </div>
     </section>
   </main>
+  <section id="disclaimer-panel" aria-labelledby="disclaimer-title" hidden>
+    <h1 id="disclaimer-title" data-i18n="disclaimerTitle"></h1>
+    <p data-i18n="disclaimer"></p>
+    <p data-i18n="cimeDisclaimer"></p>
+    <button type="button" id="disclaimer-back" data-i18n="disclaimerBack"></button>
+  </section>
   <footer>
     <div class="backup-actions">
       <button type="button" id="import-settings" data-i18n="importSettings" disabled></button>
       <button type="button" id="export-settings" data-i18n="exportSettings" disabled></button>
       <input type="file" id="settings-file" accept=".json,application/json" hidden>
     </div>
-    <p class="hint" data-i18n="disclaimer"></p>
+    <button type="button" id="disclaimer-open" data-i18n="disclaimerOpen" aria-controls="disclaimer-panel" aria-expanded="false"></button>
     <p id="status" role="status" aria-live="polite"></p>
   </footer>
 </body>

@@ -4,6 +4,11 @@ import { readSettings, type Settings } from '../shared/settings';
 import { MAX_BACKUP_BYTES, parseBackup, serializeBackup } from '../shared/backup';
 const importButton = document.querySelector<HTMLButtonElement>('#import-settings')!;
 const exportButton = document.querySelector<HTMLButtonElement>('#export-settings')!;
+const disclaimerOpen = document.querySelector<HTMLButtonElement>('#disclaimer-open')!;
+const disclaimerBack = document.querySelector<HTMLButtonElement>('#disclaimer-back')!;
+const disclaimerPanel = document.querySelector<HTMLElement>('#disclaimer-panel')!;
+const main = document.querySelector<HTMLElement>('main')!;
+const footer = document.querySelector<HTMLElement>('footer')!;
 const fileInput = document.querySelector<HTMLInputElement>('#settings-file')!;
 let importing = false;
 let site = 'youtube';
@@ -30,11 +35,12 @@ function render() {
     button.setAttribute('aria-pressed', String(button.dataset.language === settings.language));
   });
   document.documentElement.dataset.theme = settings.theme;
-  enabled.checked = site === 'youtube' ? settings.enabled : settings.chzzkEnabled;
+  enabled.checked = site === 'youtube' ? settings.enabled : site === 'chzzk' ? settings.chzzkEnabled : settings.cimeEnabled;
   sites.forEach(button => { button.disabled = importing; button.setAttribute('aria-pressed', String(button.dataset.site === site)); });
   document.querySelector<HTMLElement>('.quality-section')!.hidden = site !== 'youtube';
   document.querySelector<HTMLElement>('.bitrate-section')!.hidden = site !== 'youtube';
   document.querySelector<HTMLElement>('#chzzk-settings')!.hidden = site !== 'chzzk';
+  document.querySelector<HTMLElement>('#cime-settings')!.hidden = site !== 'cime';
   volume.checked = settings.chzzkMaxVolume;
   volume.disabled = importing;
   enabled.disabled = importing;
@@ -97,8 +103,23 @@ async function init() {
   translate();
   enhanced.setAttribute('aria-describedby','enhanced-hint');
   settings = await readSettings();
-  site = (await chrome.storage.local.get('selectedSite')).selectedSite === 'chzzk' ? 'chzzk' : 'youtube';
+  const selectedSite = (await chrome.storage.local.get('selectedSite')).selectedSite;
+  site = typeof selectedSite === 'string' && ['youtube', 'chzzk', 'cime'].includes(selectedSite) ? selectedSite : 'youtube';
   sites.forEach(button => button.addEventListener('click', () => { site = button.dataset.site!; void chrome.storage.local.set({ selectedSite: site }); render(); }));
+  disclaimerOpen.addEventListener('click', () => {
+    main.hidden = true; footer.hidden = true; disclaimerPanel.hidden = false;
+    disclaimerOpen.setAttribute('aria-expanded', 'true');
+    disclaimerBack.focus();
+  });
+  const closeDisclaimer = () => {
+    disclaimerPanel.hidden = true; main.hidden = false; footer.hidden = false;
+    disclaimerOpen.setAttribute('aria-expanded', 'false');
+    disclaimerOpen.focus();
+  };
+  disclaimerBack.addEventListener('click', closeDisclaimer);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !disclaimerPanel.hidden) { event.preventDefault(); closeDisclaimer(); }
+  });
   volume.addEventListener('change', () => { settings.chzzkMaxVolume = volume.checked; save(); });
   themes.forEach(button => button.disabled = false);
   render();
@@ -107,7 +128,7 @@ async function init() {
   importButton.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', () => { void importFile(); });
   exportButton.addEventListener('click', exportFile);
-  enabled.addEventListener('change', () => { if (site === 'youtube') settings.enabled = enabled.checked; else settings.chzzkEnabled = enabled.checked; save(); });
+  enabled.addEventListener('change', () => { if (site === 'youtube') settings.enabled = enabled.checked; else if (site === 'chzzk') settings.chzzkEnabled = enabled.checked; else settings.cimeEnabled = enabled.checked; save(); });
   enhanced.addEventListener('change', () => { settings.preferEnhancedBitrate = enhanced.checked; save(); });
   themes.forEach(button => button.addEventListener('click', () => { settings.theme = button.dataset.theme as Settings['theme']; save(); }));
 }

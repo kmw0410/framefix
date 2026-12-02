@@ -3,7 +3,7 @@
     "message": "FrameFix"
   },
   "extensionDescription": {
-    "message": "Automatically select and maintain your preferred YouTube quality."
+    "message": "Automatically select playback quality on YouTube, CHZZK, and CI.ME."
   },
   "tagline": {
     "message": "Your quality. Every video."
@@ -80,6 +80,9 @@
   "disabledHint": {
     "message": "Quality control is off. YouTube chooses automatically."
   },
+  "cimeQuality": {
+    "message": "Best available quality · Up to 1080p when signed in, 360p as a guest"
+  },
   "chzzkQuality": {
     "message": "Best available quality · Up to 1080p"
   },
@@ -91,5 +94,17 @@
   },
   "disclaimer": {
     "message": "FrameFix is an independent third-party extension and is not affiliated with YouTube, Google, CHZZK, or NAVER."
+  },
+  "cimeDisclaimer": {
+    "message": "FrameFix is also not affiliated with CI.ME or Marpple Corporation."
+  },
+  "disclaimerOpen": {
+    "message": "Disclaimer"
+  },
+  "disclaimerTitle": {
+    "message": "Disclaimer"
+  },
+  "disclaimerBack": {
+    "message": "Back to settings"
   }
 }

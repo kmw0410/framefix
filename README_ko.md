@@ -1,5 +1,5 @@
 # FrameFix
-Chrome 전용 YouTube 화질 고정 확장프로그램
+Chrome 전용 YouTube·CHZZK·CI.ME 화질 고정 확장프로그램
 
 한국어 | [English](./README.md)
 
@@ -7,10 +7,12 @@ Chrome 전용 YouTube 화질 고정 확장프로그램
 
 - 재생 화질 변경 (144p ~ 4320p 지원)
 - 일반 동영상과 Shorts에서 화질 적용
+- CHZZK 라이브·다시보기와 CI.ME 영상에서 가능한 최고 화질을 자동 선택 (CI.ME 비로그인은 최대 360p, 로그인 시 최대 1080p)
 - 향상된 비트레이트 ON/OFF 토글 지원 (기본값 OFF, **YouTube Premium 계정 필요**)
 - 자동(시스템), 라이트, 다크모드 지원
 - 한국어/영어 지원
 - 설정 자동 저장 및 내보내기/불러오기 지원
+- 팝업 하단의 **면책 안내**에서 서비스와의 비제휴 안내 확인
 
 ## 설치
 
@@ -19,13 +21,13 @@ Chrome 전용 YouTube 화질 고정 확장프로그램
 1. GitHub **Releases**에서 `framefix-<버전>-chrome.zip`을 다운로드하고 압축을 풉니다.
 2. Chrome에서 `chrome://extensions`를 열고 **개발자 모드**를 켭니다.
 3. **압축해제된 확장 프로그램 로드**를 클릭하고 `manifest.json`이 들어 있는 압축 해제 폴더를 선택합니다.
-4. 설치가 완료되면 열려 있는 YouTube 페이지를 새로고침합니다.
+4. 설치가 완료되면 열려 있는 YouTube·CHZZK·CI.ME 페이지를 새로고침합니다.
 
 ## 디렉토리 구조
 
 - `src/popup`: 설정 UI와 시스템 색상 변화에 반응하는 CSS 테마
 - `src/content`: 확장 저장소와 페이지 사이의 설정 전달
-- `src/player`: 플레이어 제어 및 재시도
+- `src/player`, `src/chzzk`, `src/cime`: 사이트별 플레이어 제어 및 재시도
 - `src/shared`: 설정 검증과 화질 선택 정책
 - `i18n/ko`, `i18n/en`: 번역 원본 (빌드 시 `_locales`로 복사)
 - `manifests`: 브라우저별 설정
@@ -33,7 +35,7 @@ Chrome 전용 YouTube 화질 고정 확장프로그램
 
 ## 설정 백업
 
-팝업 하단의 **설정 내보내기**로 `framefix-settings.json`을 저장하고, **설정 가져오기**로 Chrome 브라우저 또는 기기 사이에서 설정을 옮길 수 있습니다. 파일에는 `app: "framefix"`, 형식 `version: 3`, ON/OFF·화질·비트레이트·테마·언어 설정이 들어갑니다. 가져오기는 기존 설정 전체를 교체하며 저장 성공 후 즉시 반영됩니다. 잘못된 형식·값, 미지원 버전, 64KB 초과 파일은 기존 설정을 변경하지 않습니다. 추가 권한이나 외부 전송은 없습니다.
+팝업 하단의 **설정 내보내기**로 `framefix-settings.json`을 저장하고, **설정 가져오기**로 Chrome 브라우저 또는 기기 사이에서 설정을 옮길 수 있습니다. 파일에는 `app: "framefix"`, 형식 `version: 4`, 사이트별 ON/OFF·공통 화질·비트레이트·테마·언어 설정이 들어갑니다. 가져오기는 기존 설정 전체를 교체하며 저장 성공 후 즉시 반영됩니다. 잘못된 형식·값, 미지원 버전, 64KB 초과 파일은 기존 설정을 변경하지 않습니다. 추가 권한이나 외부 전송은 없습니다.
 
 ## 화면 언어
 
@@ -47,4 +49,4 @@ MIT
 
 ## 면책 안내
 
-FrameFix는 독립적인 서드파티 확장 프로그램이며, YouTube·Google 및 CHZZK·NAVER와 관련이 없습니다.
+FrameFix는 독립적인 서드파티 확장 프로그램이며, YouTube·Google 또는 CHZZK·NAVER와 관련이 없습니다. FrameFix는 CI.ME 및 마플코퍼레이션과도 관련이 없습니다.

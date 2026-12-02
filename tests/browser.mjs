@@ -1,14 +1,14 @@
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true, executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 try {
   const context = await browser.newContext({ viewport: {width:390,height:520} });
   const messages = JSON.parse(await readFile('i18n/ko/messages.json','utf8'));
   await context.addInitScript(({messages}) => {
     window.chrome = {
       i18n:{getMessage:key=>messages[key]?.message ?? '',getUILanguage:()=> 'ko'},
-      storage:{local:{get:async()=>({settings:JSON.parse(localStorage.getItem('settings') ?? 'null')}),set:async value=>localStorage.setItem('settings',JSON.stringify(value.settings))}}
+      storage:{onChanged:{addListener:()=>{}},local:{get:async()=>({settings:JSON.parse(localStorage.getItem('settings') ?? 'null'),selectedSite:localStorage.getItem('selectedSite')}),set:async value=>{if ('settings' in value) localStorage.setItem('settings',JSON.stringify(value.settings)); if ('selectedSite' in value) localStorage.setItem('selectedSite',value.selectedSite);}}}
     };
   }, {messages});
   await context.route('https://extension.test/**', async route => {
@@ -26,6 +26,16 @@ try {
   await page.waitForFunction(()=>document.querySelector('#status').textContent==='Changes are saved automatically.');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await page.locator('#quality-label').textContent(), 'Playback quality');
+  await page.locator('[data-site="cime"]').click();
+  assert.equal(await page.locator('#cime-settings').isVisible(), true);
+  assert.equal(await page.locator('.quality-section').isVisible(), false);
+  await page.locator('[data-site="youtube"]').click();
+  await page.locator('#disclaimer-open').click();
+  assert.equal(await page.locator('#disclaimer-panel').isVisible(), true);
+  assert.match(await page.locator('#disclaimer-panel').innerText(), /not affiliated with YouTube, Google, CHZZK, or NAVER/);
+  assert.match(await page.locator('#disclaimer-panel').innerText(), /not affiliated with CI.ME or Marpple Corporation/);
+  await page.locator('#disclaimer-back').click();
+  assert.equal(await page.locator('main').isVisible(), true);
   await page.locator('#quality').click();
   assert.equal(await page.getByRole('option', {name:'Auto',exact:true}).count(), 0);
   await page.keyboard.press('Escape');
@@ -95,7 +105,8 @@ try {
   assert.equal(download.suggestedFilename(), 'framefix-settings.json');
   const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
   assert.equal(exported.app, 'framefix');
-  assert.equal(exported.version, 3);
+  assert.equal(exported.version, 4);
+  assert.equal(exported.settings.cimeEnabled, true);
   assert.equal(exported.settings.chzzkEnabled, true);
   assert.equal(exported.settings.chzzkMaxVolume, true);
   assert.equal(exported.settings.enabled, true);
@@ -106,8 +117,8 @@ try {
   await page.waitForFunction(()=>document.querySelector('#status').textContent==='설정을 가져와 적용했습니다.');
   assert.equal(await page.locator('#quality').evaluate(el=>el.value), '720');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  const v3 = { ...exported, settings: { ...exported.settings, chzzkEnabled: false, chzzkMaxVolume: false } };
-  await upload(JSON.stringify(v3));
+  const v4 = { ...exported, settings: { ...exported.settings, chzzkEnabled: false, chzzkMaxVolume: false } };
+  await upload(JSON.stringify(v4));
   await page.waitForFunction(()=>JSON.parse(localStorage.settings).chzzkEnabled === false);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.settings).chzzkMaxVolume), false);
   await upload(backup);
@@ -117,7 +128,7 @@ try {
   await upload('{bad json');
   await page.waitForFunction(()=>document.querySelector('#status').textContent==='올바른 FrameFix 설정 파일이 아닙니다.');
   assert.equal(await page.evaluate(()=>localStorage.settings), saved);
-  await upload(backup.replace('"version":1','"version":4'));
+  await upload(backup.replace('"version":1','"version":5'));
   await page.waitForFunction(()=>document.querySelector('#status').textContent==='지원하지 않는 설정 파일 버전입니다.');
   assert.equal(await page.evaluate(()=>localStorage.settings), saved);
   await page.evaluate(()=>{chrome.storage.local.set=async()=>{throw new Error('storage failure');};});
@@ -198,4 +209,43 @@ try {
   await shorts.waitForFunction(()=>document.querySelectorAll('.html5-video-player')[1].current==='auto');
   assert.equal(await shorts.evaluate(()=>document.querySelectorAll('.html5-video-player')[0].calls.length),1);
   console.log('PASS: Shorts targets active player, switches videos and releases quality when disabled');
+
+  const cime = await browser.newPage();
+  await cime.route('https://ci.me/**', route => route.fulfill({ contentType: 'text/html', body: '<div class="video-js"><video class="vjs-tech" style="display:block;width:320px;height:180px"></video><button class="vjs-settings-open">Settings</button></div>' }));
+  await cime.goto('https://ci.me/@example/live');
+  await cime.evaluate(() => {
+    window.chrome = { storage: { local: { get: async () => ({ settings: null }) }, onChanged: { addListener: () => {} } } };
+    window.selectedQuality = '';
+    document.querySelector('.vjs-settings-open').addEventListener('click', () => {
+      const menu = document.createElement('div');
+      menu.innerHTML = '<div data-rune="ContextMenuButtonView" class="resolution_menu__test" primaryvalue="720p60"></div>';
+      document.body.append(menu);
+      menu.firstElementChild.addEventListener('click', () => {
+        const detail = document.createElement('div');
+        detail.setAttribute('data-rune', 'PlayerSettingDetailView');
+        for (const label of ['2160p60', '1080p60', '720p60', '360p']) {
+          const option = document.createElement('div');
+          option.setAttribute('data-rune', 'ContextMenuButtonView');
+          option.setAttribute('layout', 'Check-PrimaryLabel');
+          option.setAttribute('primaryvalue', label);
+          option.addEventListener('click', () => { window.selectedQuality = label; detail.remove(); menu.remove(); });
+          detail.append(option);
+        }
+        document.body.append(detail);
+        menu.remove();
+      });
+    });
+  });
+  await cime.addScriptTag({ content: await readFile('dist/chrome/cime.js', 'utf8') });
+  await cime.waitForFunction(() => window.selectedQuality === '1080p60', undefined, { timeout: 15000 });
+  console.log('PASS: CI.ME selects 1080p over an available 4K level');
+  await cime.evaluate(() => {
+    window.selectedQuality = '';
+    const login = document.createElement('a');
+    login.href = '/auth/login';
+    document.body.append(login);
+    document.dispatchEvent(new Event('loadedmetadata'));
+  });
+  await cime.waitForFunction(() => window.selectedQuality === '360p', undefined, { timeout: 15000 });
+  console.log('PASS: CI.ME guest never selects a quality above 360p');
 } finally { await browser.close(); }
