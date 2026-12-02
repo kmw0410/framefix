@@ -32,8 +32,7 @@ try {
   await page.locator('[data-site="youtube"]').click();
   await page.locator('#disclaimer-open').click();
   assert.equal(await page.locator('#disclaimer-panel').isVisible(), true);
-  assert.match(await page.locator('#disclaimer-panel').innerText(), /not affiliated with YouTube, Google, CHZZK, or NAVER/);
-  assert.match(await page.locator('#disclaimer-panel').innerText(), /not affiliated with CI.ME or Marpple Corporation/);
+  assert.equal(await page.locator('#disclaimer-panel p').innerText(), 'FrameFix is an independent third-party extension and is not affiliated with YouTube/Google, CHZZK/NAVER, or CI.ME/Marpple Corporation.');
   await page.locator('#disclaimer-back').click();
   assert.equal(await page.locator('main').isVisible(), true);
   await page.locator('#quality').click();
